@@ -8,6 +8,7 @@ import asyncio
 from typing import Any, Optional
 
 import aiohttp
+import discord  # Add global import for discord module
 from agentscope_runtime.engine.schemas.agent_schemas import (
     TextContent,
     ImageContent,
