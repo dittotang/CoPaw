@@ -29,6 +29,41 @@ from ...providers import (
 router = APIRouter(prefix="/models", tags=["models"])
 
 
+def _validate_minimax_base_url(base_url: Optional[str]) -> bool:
+    """Validate MiniMax base URL format.
+    
+    MiniMax API endpoint should be https://api.minimax.chat or similar.
+    The URL https://api.minimaxi.com/anthropic appears incorrect.
+    """
+    if not base_url:
+        return True  # Skip validation if not provided
+    
+    # Accept URLs starting with https://api.minimax
+    if "api.minimax.chat" in base_url or base_url.startswith("https://api.minimax"):
+        return True
+    
+    # Reject the incorrect minimaxi.com endpoint
+    if "api.minimaxi.com" in base_url:
+        return False
+    
+    # For any other URL, accept but could warn
+    return True
+
+
+def _get_minimax_error_detail(base_url: Optional[str]) -> str:
+    """Generate helpful error message for MiniMax 404 errors."""
+    if not base_url:
+        return "Please configure MiniMax base URL"
+    
+    if "api.minimaxi.com" in base_url:
+        return ("Incorrect MiniMax API endpoint. Found 'api.minimaxi.com' but "
+                "should be 'https://api.minimax.chat'. Please check MiniMax API documentation.")
+    
+    return (f"Model or endpoint not found. Configured base_url: {base_url}. "
+            "MiniMax API endpoint should be https://api.minimax.chat or similar. "
+            "Please check your MiniMax API key and base URL configuration.")
+
+
 class ProviderConfigRequest(BaseModel):
     api_key: Optional[str] = Field(default=None)
     base_url: Optional[str] = Field(default=None)
@@ -118,6 +153,14 @@ async def configure_provider(
         raise HTTPException(404, detail=f"Provider '{provider_id}' not found")
 
     base_url = body.base_url if provider.is_custom else None
+    
+    # Validate MiniMax base_url for custom providers
+    if provider.is_custom and base_url and not _validate_minimax_base_url(base_url):
+        raise HTTPException(
+            status_code=422,
+            detail=_get_minimax_error_detail(base_url),
+        )
+
     data = update_provider_settings(
         provider_id,
         api_key=body.api_key,
