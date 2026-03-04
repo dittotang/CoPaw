@@ -21,6 +21,33 @@ MODELSCOPE_MODELS: List[ModelInfo] = [
     ModelInfo(id="deepseek-ai/DeepSeek-V3.2", name="DeepSeek-V3.2"),
 ]
 
+VENICE_MODELS: List[ModelInfo] = [
+    ModelInfo(
+        id="zai-org-glm-4.7",
+        name="GLM 4.7 (128k context, text + reasoning)",
+    ),
+    ModelInfo(
+        id="venice-uncensored",
+        name="Venice Uncensored 1.1 (32k context, unfiltered)",
+    ),
+    ModelInfo(
+        id="mistral-31-24b",
+        name="Mistral 3.1 24B (131k context, Vision + Tools)",
+    ),
+    ModelInfo(
+        id="qwen3-4b",
+        name="Qwen 3 4B (40k context, fast and cost-efficient)",
+    ),
+    ModelInfo(
+        id="qwen3-vl-235b-a22b",
+        name="Qwen 3 VL 235B A22B (Vision model)",
+    ),
+    ModelInfo(
+        id="nano-banana-pro",
+        name="Nano Banana Pro (Image generation)",
+    ),
+]
+
 DASHSCOPE_MODELS: List[ModelInfo] = [
     ModelInfo(id="qwen3-max", name="Qwen3 Max"),
     ModelInfo(
@@ -91,6 +118,14 @@ PROVIDER_OLLAMA = ProviderDefinition(
     models=[],
 )
 
+PROVIDER_VENICE = ProviderDefinition(
+    id="venice",
+    name="Venice.ai",
+    default_base_url="https://api.venice.ai/api/v1",
+    api_key_prefix="",
+    models=VENICE_MODELS,
+)
+
 _BUILTIN_IDS: frozenset[str] = frozenset(
     [
         "modelscope",
@@ -99,6 +134,7 @@ _BUILTIN_IDS: frozenset[str] = frozenset(
         "ollama",
         "llamacpp",
         "mlx",
+        "venice",
     ],
 )
 
@@ -109,6 +145,7 @@ PROVIDERS: dict[str, ProviderDefinition] = {
     PROVIDER_OLLAMA.id: PROVIDER_OLLAMA,
     PROVIDER_LLAMACPP.id: PROVIDER_LLAMACPP,
     PROVIDER_MLX.id: PROVIDER_MLX,
+    PROVIDER_VENICE.id: PROVIDER_VENICE,
 }
 
 _VALID_ID_RE = re.compile(r"^[a-z][a-z0-9_-]{0,63}$")
